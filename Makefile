@@ -89,7 +89,7 @@ web: check-crane $(GEN_DIR)/rocqman.cpp $(GEN_DIR)/rocqman.h src/web_main.cpp $(
 	rm -f $(WEB_DIR)/index.*
 	$(EMXX) $(WEB_CXXFLAGS) $(OPT) -Dmain=rocqman_generated_main -c $(GEN_DIR)/rocqman.cpp -o $(WEB_BUILD_DIR)/rocqman.o
 	$(EMXX) $(WEB_CXXFLAGS) $(OPT) -c src/web_main.cpp -o $(WEB_BUILD_DIR)/web_main.o
-	$(EMXX) $(WEB_BUILD_DIR)/rocqman.o $(WEB_BUILD_DIR)/web_main.o $(WEB_LDFLAGS) -o $(WEB_DIR)/index.html
+	$(EMXX) $(WEB_BUILD_DIR)/rocqman.o $(WEB_BUILD_DIR)/web_main.o $(WEB_LDFLAGS) $(OPT) -o $(WEB_DIR)/index.html
 
 clean:
 	dune clean
