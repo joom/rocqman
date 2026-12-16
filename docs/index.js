@@ -71,7 +71,7 @@ var ENVIRONMENT_IS_SHELL = !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIR
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: /var/folders/3l/5x1_1mfn1nvf4tznqd295q6h0000gn/T/tmpy5460sfb.js
+// include: /var/folders/3l/5x1_1mfn1nvf4tznqd295q6h0000gn/T/tmpfiugf_qj.js
 
   if (!Module['expectedDataFileDownloads']) Module['expectedDataFileDownloads'] = 0;
   Module['expectedDataFileDownloads']++;
@@ -204,21 +204,21 @@ Module['FS_createPath']("/", "assets", true, true);
 
   })();
 
-// end include: /var/folders/3l/5x1_1mfn1nvf4tznqd295q6h0000gn/T/tmpy5460sfb.js
-// include: /var/folders/3l/5x1_1mfn1nvf4tznqd295q6h0000gn/T/tmp_ozjx87r.js
+// end include: /var/folders/3l/5x1_1mfn1nvf4tznqd295q6h0000gn/T/tmpfiugf_qj.js
+// include: /var/folders/3l/5x1_1mfn1nvf4tznqd295q6h0000gn/T/tmp8ycnirce.js
 
     // All the pre-js content up to here must remain later on, we need to run
     // it.
     if ((typeof ENVIRONMENT_IS_WASM_WORKER != 'undefined' && ENVIRONMENT_IS_WASM_WORKER) || (typeof ENVIRONMENT_IS_PTHREAD != 'undefined' && ENVIRONMENT_IS_PTHREAD) || (typeof ENVIRONMENT_IS_AUDIO_WORKLET != 'undefined' && ENVIRONMENT_IS_AUDIO_WORKLET)) Module['preRun'] = [];
     var necessaryPreJSTasks = Module['preRun'].slice();
-  // end include: /var/folders/3l/5x1_1mfn1nvf4tznqd295q6h0000gn/T/tmp_ozjx87r.js
-// include: /var/folders/3l/5x1_1mfn1nvf4tznqd295q6h0000gn/T/tmpjojnv365.js
+  // end include: /var/folders/3l/5x1_1mfn1nvf4tznqd295q6h0000gn/T/tmp8ycnirce.js
+// include: /var/folders/3l/5x1_1mfn1nvf4tznqd295q6h0000gn/T/tmp0n_4o5za.js
 
     if (!Module['preRun']) throw 'Module.preRun should exist because file support used it; did a pre-js delete it?';
     necessaryPreJSTasks.forEach((task) => {
       if (Module['preRun'].indexOf(task) < 0) throw 'All preRun tasks that exist before user pre-js code should remain after; did you replace Module or modify Module.preRun?';
     });
-  // end include: /var/folders/3l/5x1_1mfn1nvf4tznqd295q6h0000gn/T/tmpjojnv365.js
+  // end include: /var/folders/3l/5x1_1mfn1nvf4tznqd295q6h0000gn/T/tmp0n_4o5za.js
 
 
 var arguments_ = [];

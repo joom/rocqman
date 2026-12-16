@@ -644,10 +644,6 @@ Definition font : list (list nat) :=
   ; (* 36 = Z *) [31;1;2;4;8;16;31]
   ].
 
-(** Look up one row of bitmap data for glyph [g]. *)
-Definition glyph_row_data (g row : nat) : nat :=
-  nth row (nth g font []) 0.
-
 (** Draw one row of a glyph at pixel scale [s]. *)
 Definition draw_glyph_pixel_if (ren : sdl_renderer)
                                (sx sy row_bits dx s : nat) : itree sdlE unit :=
@@ -664,20 +660,20 @@ Fixpoint draw_glyph_row (ren : sdl_renderer)
     draw_glyph_row ren sx sy row_bits (S dx) count' s
   end.
 
-(** Draw all 7 rows of a glyph [g] at scale [s]. *)
-Fixpoint draw_glyph_rows (ren : sdl_renderer) (sx sy g : nat)
-                          (row count s : nat) : itree sdlE unit :=
-  match count with
-  | 0 => Ret tt
-  | S count' =>
-    let bits := glyph_row_data g row in
-    draw_glyph_row ren sx (sy + row * s) bits 0 5 s ;;
-    draw_glyph_rows ren sx sy g (S row) count' s
+(** Draw the rows of a glyph, top to bottom. The caller looks the glyph up once,
+    rather than once for each row. *)
+Fixpoint draw_glyph_rows (ren : sdl_renderer) (sx sy : nat) (rows : list nat) (s : nat)
+  : itree sdlE unit :=
+  match rows with
+  | [] => Ret tt
+  | bits :: rest =>
+    draw_glyph_row ren sx sy bits 0 5 s ;;
+    draw_glyph_rows ren sx (sy + s) rest s
   end.
 
 (** Draw a single glyph [g] at [(sx, sy)] with pixel scale [s]. *)
 Definition draw_one_glyph (ren : sdl_renderer) (sx sy g s : nat) : itree sdlE unit :=
-  draw_glyph_rows ren sx sy g 0 7 s.
+  draw_glyph_rows ren sx sy (nth g font []) s.
 
 (** Draw a list of glyphs left to right at scale [s]. *)
 Fixpoint draw_glyphs (ren : sdl_renderer) (sx sy s : nat)
