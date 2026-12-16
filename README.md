@@ -17,8 +17,8 @@ This establishes, at least informally, that Rocq is [Pacman-complete](https://co
 
 You need:
 
-- Rocq with `dune`
-- a C++23 compiler
+- Rocq 9.3 with `dune`
+- Clang 22 or higher (the generated code is C++26)
 - `pkg-config`
 - SDL2
 - SDL2_image
@@ -44,17 +44,13 @@ git submodule update --init --recursive
 
 ### macOS
 
-Install the SDL packages with Homebrew:
+Install LLVM and the SDL packages with Homebrew (Apple's clang is too old for the generated code):
 
 ```bash
-brew install sdl2 sdl2_image sdl2_mixer
+brew install llvm sdl2 sdl2_image sdl2_mixer
 ```
 
-If you want to use Homebrew LLVM instead of the system toolchain:
-
-```bash
-brew install llvm
-```
+The Makefile looks for LLVM in `/opt/homebrew/opt/llvm`; set `HB_LLVM` if yours is elsewhere.
 
 ### Linux
 

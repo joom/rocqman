@@ -11,10 +11,10 @@ jobs:
       matrix:
         os:
           - ubuntu-24.04
-        coq_version:
-          - "9.0"
-        ocaml_version:
-          - "4.14-flambda"
+        ocaml-compiler:
+          - "ocaml-variants.5.4.1+options,ocaml-option-flambda"
+        rocq-version:
+          - "9.3.0"
 
     runs-on: ${{ matrix.os }}
 
@@ -24,49 +24,42 @@ jobs:
         with:
           submodules: true
 
-      - name: Normalize workspace permissions
+      # The generated code is C++26, which needs a newer clang than Ubuntu's.
+      - name: Install clang 22 and SDL2
         run: |
-          sudo chmod -R a+rwX "$GITHUB_WORKSPACE"
+          curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh
+          chmod +x /tmp/llvm.sh
+          sudo /tmp/llvm.sh 22
+          sudo apt-get install -y pkg-config libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev
+          echo "CXX=clang++-22" >> "$GITHUB_ENV"
+          clang++-22 --version
 
-      - name: Build project
-        uses: coq-community/docker-coq-action@v1
+      - name: Set up OCaml ${{ matrix.ocaml-compiler }}
+        uses: ocaml/setup-ocaml@v3
         with:
-          opam_file: "rocqman.opam"
-          coq_version: ${{ matrix.coq_version }}
-          ocaml_version: ${{ matrix.ocaml_version }}
-          before_install: |
-            startGroup "Install system packages"
-              sudo apt-get update -y -q
-              sudo apt-get install -y clang clang-format pkg-config libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev
-            endGroup
-            startGroup "Mark workspace as git-safe"
-              git config --global --add safe.directory "$PWD"
-            endGroup
-          install: |
-            startGroup "Install opam dependencies"
-              opam install -y --no-depexts --deps-only ./crane/rocq-crane.opam
-              opam exec -- which coqc
-            endGroup
-            startGroup "Build and install local Crane"
-              cd crane
-              opam exec -- dune build -p rocq-crane @install
-              opam exec -- dune install -p rocq-crane
-              cd ..
-            endGroup
-            startGroup "Build and install local SDL2 bindings"
-              cd rocq-crane-sdl2
-              opam exec -- dune build -p rocq-crane-sdl2 @install
-              opam exec -- dune install -p rocq-crane-sdl2
-              cd ..
-            endGroup
-          script: |
-            startGroup "Build Rocq theories"
-              opam exec -- make check
-            endGroup
-            startGroup "Build native executable"
-              opam exec -- make
-            endGroup
-          uninstall: |
-            startGroup "Skip opam uninstall"
-              opam list | rg '^rocqman ' || true
-            endGroup
+          ocaml-compiler: ${{ matrix.ocaml-compiler }}
+          opam-pin: false
+          opam-repositories: |
+            rocq-released: https://rocq-prover.org/opam/released
+            default: https://opam.ocaml.org
+
+      # The same pins as Crane's own CI: dune 3.25 removed `(using coq ...)`,
+      # and the released coq-itree does not build on Rocq 9.3.
+      - name: Pin dune, coq-itree and coq-color
+        run: |
+          opam pin add -y -n dune 3.23.1
+          opam pin add -y -n coq-itree git+https://github.com/DeepSpec/InteractionTrees.git#284d42248a3c5517cff9f582e335fcee2f6bdc1f
+          opam pin add -y -n coq-color git+https://github.com/fblanqui/color.git#85a5200d952209fb4e2bada1d1b64ac09b3d3419
+
+      - name: Install Rocq ${{ matrix.rocq-version }} and Crane's dependencies
+        run: |
+          opam install -y rocq-runtime.${{ matrix.rocq-version }} rocq-core.${{ matrix.rocq-version }} coq.${{ matrix.rocq-version }}
+          opam install -y --deps-only ./crane/rocq-crane.opam
+          opam list
+
+      # `make check` also builds and installs Crane and the SDL2 bindings.
+      - name: Build Rocq theories and proofs
+        run: opam exec -- make check
+
+      - name: Build native executable
+        run: opam exec -- make

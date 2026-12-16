@@ -11,7 +11,7 @@ From Stdlib Require Import Lists.List.
 Import ListNotations.
 From Stdlib Require Import Bool.
 From Stdlib Require Import Reals Rtrigo Ratan.
-From Crane Require Import Mapping.NatIntStd.
+From Crane Require Import Mapping.NatInt.
 From Crane Require Import Mapping.Std Mapping.Real Monads.ITree.
 From Crane Require Extraction.
 From CraneSDL2 Require Import SDL.
@@ -1358,14 +1358,27 @@ Definition main : itree sdlE c_int :=
   run_game win ren ls ;;
   Ret c_zero.
 
-Crane Extract Inlined Constant c_int => "int".
-Crane Extract Inlined Constant c_zero => "0".
+From Crane Require Import Mapping.Descriptor Mapping.Cpp.
+Import Crane.Cpp.
 
-(** Additional PeanoNat mappings not in Crane's NatIntStd (yet). *)
-Crane Extract Inlined Constant PeanoNat.Nat.even => "(%a0 % 2 == 0)".
-Crane Extract Inlined Constant PeanoNat.Nat.odd => "(%a0 % 2 == 1)".
-Crane Extract Inlined Constant PeanoNat.Nat.div2 => "(%a0 / 2)".
-Crane Extract Inlined Constant PeanoNat.Nat.testbit => "((%a0 >> %a1) & 1)".
+(** The program's result is C++'s [int]. *)
+#[export] Instance c_int_mapping : TypeMapping c_int :=
+  value_type [] (Crane.Cpp.Name "int") BitCopy.
+(** Normal exit is the literal [0]. *)
+#[export] Instance c_zero_mapping : OperationMapping (Ref c_zero) :=
+  pure [] [] (lit 0).
+
+(** Additional [Nat] mappings not in Crane's [Mapping.NatInt]. *)
+#[export] Instance nat_even_mapping : OperationMapping (Ref Nat.even) :=
+  pure [] ["n"] (Binop Equal (Binop Mod (Arg "n") (lit 2)) (lit 0)).
+#[export] Instance nat_odd_mapping : OperationMapping (Ref Nat.odd) :=
+  pure [] ["n"] (Binop Equal (Binop Mod (Arg "n") (lit 2)) (lit 1)).
+#[export] Instance nat_div2_mapping : OperationMapping (Ref Nat.div2) :=
+  pure [] ["n"] (Binop Div (Arg "n") (lit 2)).
+(** Only for bit indices below 64, the width of the extracted [nat]. *)
+#[export] Instance nat_testbit_mapping : OperationMapping (Ref Nat.testbit) :=
+  pure [] ["a"; "n"]
+    (Binop NotEqual (Binop BitAnd (Binop Shr (Arg "a") (Arg "n")) (lit 1)) (lit 0)).
 
 (** * Extraction
 

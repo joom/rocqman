@@ -9,7 +9,7 @@ bug-reports: "https://github.com/joom/rocqman/issues"
 depends: [
   "ocaml"
   "dune" {>= "3.17"}
-  "coq" {>= "9.0.0"}
+  "coq" {>= "9.3"}
   "coq-itree"
   "coq-ext-lib"
   "coq-paco"
